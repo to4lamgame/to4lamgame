@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Game Né Chướng Ngại</title>
+<style>
+  body { margin: 0; overflow: hidden; background: #111; }
+  canvas { display: block; margin: auto; background: #222; }
+</style>
+</head>
+<body>
+
+<canvas id="gameCanvas" width="400" height="600"></canvas>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+let player = {
+  x: 180,
+  y: 550,
+  size: 40,
+  speed: 5
+};
+
+let obstacles = [];
+let score = 0;
+let gameOver = false;
+
+// Điều khiển
+let keys = {};
+document.addEventListener("keydown", e => keys[e.key] = true);
+document.addEventListener("keyup", e => keys[e.key] = false);
+
+// Tạo chướng ngại
+function spawnObstacle() {
+  obstacles.push({
+    x: Math.random() * (canvas.width - 30),
+    y: -30,
+    size: 30,
+    speed: 3 + Math.random() * 2
+  });
+}
+
+// Va chạm
+function isColliding(a, b) {
+  return (
+    a.x < b.x + b.size &&
+    a.x + a.size > b.x &&
+    a.y < b.y + b.size &&
+    a.y + a.size > b.y
+  );
+}
+
+// Update
+function update() {
+  if (gameOver) return;
+
+  if (keys["ArrowLeft"] && player.x > 0) player.x -= player.speed;
+  if (keys["ArrowRight"] && player.x < canvas.width - player.size) player.x += player.speed;
+
+  obstacles.forEach(o => {
+    o.y += o.speed;
+
+    if (isColliding(player, o)) {
+      gameOver = true;
+    }
+  });
+
+  obstacles = obstacles.filter(o => o.y < canvas.height);
+
+  if (Math.random() < 0.03) spawnObstacle();
+
+  score++;
+}
+
+// Vẽ
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Player
+  ctx.fillStyle = "lime";
+  ctx.fillRect(player.x, player.y, player.size, player.size);
+
+  // Obstacles
+  ctx.fillStyle = "red";
+  obstacles.forEach(o => {
+    ctx.fillRect(o.x, o.y, o.size, o.size);
+  });
+
+  // Score
+  ctx.fillStyle = "white";
+  ctx.font = "20px Arial";
+  ctx.fillText("Score: " + score, 10, 30);
+
+  if (gameOver) {
+    ctx.fillStyle = "white";
+    ctx.font = "30px Arial";
+    ctx.fillText("GAME OVER", 110, 300);
+  }
+}
+
+// Loop
+function gameLoop() {
+  update();
+  draw();
+  requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+</script>
+
+</body>
+</html>
